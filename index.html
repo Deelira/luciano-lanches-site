@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luciano Lanches & Hamburgueria — Cajazeiras-PB</title><meta name="description" content="Hamburgueria artesanal na Praça dos Trabalhadores, Cajazeiras-PB. Monte seu pedido e envie direto pro WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0d0b09;color:#fff8ec}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0d0b09;color:#fff8ec}
 :root{--amarelo:#ffc400;--vermelho:#e63b2e;--card:#1b1611;--linha:#3a2d20;--muted:#d8c9b4}
 /* identidade escura da casa nos dois temas */
 a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}
@@ -24,6 +24,19 @@ section{padding:64px 0}.muted{color:var(--muted);line-height:1.6}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{background:var(--card);border:1px solid var(--linha);border-radius:24px;padding:26px}
 input,select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:transparent;color:inherit;margin:6px 0 14px;font:inherit}
 .cartItem{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha)}
+
+.cartBtn{white-space:nowrap;position:relative;display:inline-flex;align-items:center;gap:8px;background:var(--amarelo);color:#1c130a;border:0;border-radius:999px;padding:11px 18px;font-weight:900;cursor:pointer;font:inherit}
+.cartBtn .count{background:var(--vermelho);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px;font-size:13px}
+.cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:20;width:min(560px,calc(100% - 28px));display:none;align-items:center;justify-content:space-between;gap:14px;background:var(--vermelho);color:#fff;border:0;border-radius:999px;padding:15px 22px;font-weight:900;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.5);font:inherit}
+.cartBar.show{display:flex}
+.view[hidden]{display:none!important}
+.cartPage{padding:118px 0 72px;min-height:100vh}
+.cartGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}
+.removeBtn{background:transparent;border:0;color:#ff8a7a;cursor:pointer;font-weight:800;padding:4px 0;font:inherit;font-size:13px}
+.backBtn{background:transparent;border:1px solid var(--linha);color:inherit;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font:inherit}
+.stepTitle{display:flex;align-items:center;gap:12px}.stepNum{background:var(--amarelo);color:#1c130a;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
+.emptyCart{text-align:center;padding:34px 10px}
+@media(max-width:820px){.cartGrid{grid-template-columns:1fr}.cartPage{padding-top:104px}.logo{font-size:13px}.cartBtn{padding:9px 13px;font-size:13px}}
 footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-align:center}footer a{color:var(--amarelo)}
 .stamps{font-size:28px;letter-spacing:6px;text-align:center}
 .search{max-width:520px;margin:0 auto}.qty{display:inline-flex;gap:8px;align-items:center;justify-content:center}
@@ -38,8 +51,8 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 @media(max-width:820px){.benefits{grid-template-columns:1fr}.step{border-radius:999px!important;margin:3px}}
 @media(max-width:820px){.links{display:none}.heroGrid,.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.art{height:78px;font-size:30px}.cardBody{padding:10px}.card h3{font-size:14px}.card .muted{font-size:12px}.card .btn{padding:10px 6px;font-size:13px}.hero img{height:340px}.hero .actions{justify-content:center}h1{text-align:center}.hero p,.hero .statusWrap{text-align:center}}
 </style></head><body>
-<header><div class="wrap"><nav><div class="logo">Luciano <b>Lanches</b> <span>&</span> Hamburgueria</div><div class="links"><a href="#cardapio">Cardápio</a><a href="#pedido">Meu pedido</a><a href="#acompanhar">Acompanhar</a><a href="#fidelidade">Fidelidade</a><a href="#visite">Visite</a></div></nav></div></header>
-<main><section class="hero"><div class="wrap heroGrid"><div><span class="selo">HAMBURGUERIA ARTESANAL · CAJAZEIRAS-PB</span>
+<header><div class="wrap"><nav><div class="logo">Luciano <b>Lanches</b> <span>&</span> Hamburgueria</div><div class="links"><a href="#cardapio">Cardápio</a><a href="#acompanhar">Acompanhar</a><a href="#fidelidade">Fidelidade</a><a href="#visite">Visite</a></div><button class="cartBtn" id="cartBtn" onclick="abrirCarrinho()" aria-label="Abrir carrinho">Carrinho <span class="count" id="cartCount">0</span><span id="cartTotalTop"></span></button></nav></div></header>
+<main><div id="viewLoja" class="view"><section class="hero"><div class="wrap heroGrid"><div><span class="selo">HAMBURGUERIA ARTESANAL · CAJAZEIRAS-PB</span>
 <h1>Servindo bem para <em>servir sempre!</em></h1><p class="muted">Faça seu pedido e apaixone-se: monte aqui, do seu jeito, direto com a casa — sem intermediário. Ele chega prontinho no nosso WhatsApp, sem enrolação.</p>
 <p class="statusWrap"><span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Conferindo horário…</span></span></p>
 <div class="actions"><a class="btn red" href="#cardapio">Montar meu pedido</a><a class="btn ghost" href="https://www.instagram.com/lucianolancheshamburgueria" target="_blank" rel="noopener">@lucianolancheshamburgueria</a></div></div>
@@ -54,8 +67,18 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 </div></div></section>
 <section id="cardapio"><div class="wrap"><h2 style="text-align:center">Cardápio</h2><p class="muted" style="text-align:center">Destaques da casa. Preços confirmados no WhatsApp ao fechar o pedido. </p>
 <div class="search"><input id="busca" placeholder="Buscar no cardápio… ex.: bacon, frango, croissant" aria-label="Buscar no cardápio"></div><div class="filters" id="filtros"></div><div class="grid" id="grid"></div></div></section>
-<section id="pedido"><div class="wrap split"><div class="panel"><h2>Meu pedido</h2><div id="carrinho"><p class="muted">Seu pedido está vazio. Escolha um item do cardápio.</p></div></div>
-<div class="panel"><h2>Enviar pedido</h2><label>Seu nome<input id="nome" placeholder="Como te chamamos?"></label>
+</div>
+<div id="viewCarrinho" class="view" hidden><section class="cartPage"><div class="wrap">
+<div class="actions" style="justify-content:flex-start;margin:0 0 18px"><button class="backBtn" onclick="voltarLoja()">← Continuar escolhendo</button></div>
+<h2 style="text-align:center">Seu carrinho</h2>
+<p class="muted" style="text-align:center">Confira os itens. Seus dados só entram na etapa final, ao finalizar o pedido.</p>
+<div class="cartGrid">
+<div class="panel"><div class="stepTitle"><span class="stepNum">1</span><h2 style="font-size:26px;margin:0">Itens do pedido</h2></div>
+<div id="carrinho" style="margin-top:14px"></div>
+<div class="actions" id="acoesCarrinho"><button class="btn red" id="finalizarBtn" onclick="irCheckout()">Finalizar pedido</button></div></div>
+<div class="panel" id="checkoutPanel" hidden><div class="stepTitle"><span class="stepNum">2</span><h2 style="font-size:26px;margin:0">Finalizar pedido</h2></div>
+<div id="resumoCheckout" style="margin:14px 0"></div>
+<label>Seu nome<input id="nome" placeholder="Como te chamamos?"></label>
 <label>Seu WhatsApp<input id="fone" placeholder="(83) 9 9999-9999" inputmode="tel"></label>
 <label>Entrega ou retirada<select id="tipo"><option>Entrega</option><option>Retirada no balcão</option></select></label>
 <div id="campoEndereco"><label>Endereço de entrega<input id="endereco" placeholder="Rua, número, bairro"></label>
@@ -64,7 +87,9 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 <div id="campoTroco" hidden><label>Precisa de troco pra quanto?<input id="troco" placeholder="Ex.: 50,00 (ou deixe vazio)"></label></div>
 <p class="muted" id="pixNota">Pagando no Pix, a gente te passa a chave no WhatsApp ao confirmar o pedido.</p>
 <label>Observações do pedido<textarea id="obs" rows="2" placeholder="Sem cebola, ponto da carne…"></textarea></label>
-<div class="actions"><button class="btn red" id="enviar">Enviar pedido no WhatsApp</button></div><p class="muted" id="aviso" style="text-align:center"></p></div></div></section>
+<div class="actions"><button class="btn red" id="enviar">Enviar pedido no WhatsApp</button></div><p class="muted" id="aviso" style="text-align:center"></p></div>
+</div></div></section></div>
+<div id="viewExtra" class="view">
 <section id="acompanhar" style="padding-top:0"><div class="wrap"><div class="panel" style="text-align:center"><h2>Acompanhar meu pedido</h2>
 <p class="muted">Depois de enviar, guarde o código do pedido e confira aqui em que etapa ele está.</p>
 <div style="max-width:420px;margin:auto"><input id="codPedido" placeholder="Código do pedido (ex.: LL-1234)"><div class="actions"><button class="btn" id="verPedido">Ver andamento</button></div>
@@ -73,7 +98,8 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 <p class="muted">Quem sempre volta, ganha: a cada pedido, um carimbo digital. Com 10 carimbos, o próximo lanche é por nossa conta. Consulte seus carimbos pelo seu WhatsApp:</p>
 <div style="max-width:420px;margin:auto"><input id="foneFid" placeholder="Seu WhatsApp com DDD" inputmode="tel"><div class="actions"><button class="btn" id="verFid">Ver meus carimbos</button></div><p class="stamps" id="stamps"></p><p class="muted" id="fidTxt"></p></div></div></div></section>
 <section id="visite"><div class="wrap" style="text-align:center"><h2>Visite a gente</h2><p class="muted">Praça dos Trabalhadores — Centro, Cajazeiras-PB<br>Todos os dias, das 17h30 às 23h</p>
-<div class="actions"><a class="btn" href="https://share.google/QPv7YDaJphXFzQTd9" target="_blank" rel="noopener">Como chegar</a><a class="btn red" href="https://wa.me/5583993230569" target="_blank" rel="noopener">Chamar no WhatsApp</a></div></div></section></main>
+<div class="actions"><a class="btn" href="https://share.google/QPv7YDaJphXFzQTd9" target="_blank" rel="noopener">Como chegar</a><a class="btn red" href="https://wa.me/5583993230569" target="_blank" rel="noopener">Chamar no WhatsApp</a></div></div></section></div></main>
+<button class="cartBar" id="cartBar" onclick="abrirCarrinho()"><span id="cartBarTxt">Ver carrinho</span><span id="cartBarTotal"></span></button>
 <footer><div class="wrap"><p><strong>Luciano Lanches & Hamburgueria</strong> · Praça dos Trabalhadores, Centro, Cajazeiras-PB</p><p><a href="https://www.instagram.com/lucianolancheshamburgueria" target="_blank" rel="noopener">@lucianolancheshamburgueria</a></p><p style="opacity:.75;font-size:13px">Página criada por Alisson Lira</p></div></footer>
 <script>
 const PADRAO=[
@@ -90,7 +116,8 @@ const PADRAO=[
 function ler(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function gravar(k,v){localStorage.setItem(k,JSON.stringify(v))}
 
-let menu=ler('luciano_menu',PADRAO);PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});let promo=ler('luciano_promo',{}),cfg=ler('luciano_config',{}),cart={},cat='Todos',busca='';
+let menu=ler('luciano_menu',PADRAO);PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});let promo=ler('luciano_promo',{}),cfg=ler('luciano_config',{}),cart=ler('luciano_cart',{}),cat='Todos',busca='';
+Object.keys(cart).forEach(id=>{if(!menu.some(i=>i.id===id))delete cart[id]});
 if(promo.titulo)document.getElementById('promoTitulo').textContent=promo.titulo;
 if(promo.texto)document.getElementById('promoTexto').textContent=promo.texto;
 const $=id=>document.getElementById(id);
@@ -110,20 +137,32 @@ const itens=menu.filter(i=>i.disponivel!==false&&(cat==='Todos'||i.cat===cat)&&(
 $('grid').innerHTML=itens.length?itens.map(i=>`<article class="card"><div class="art">${i.nome.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><div class="cardBody"><h3>${i.nome}</h3><p class="muted">${i.desc}</p><p class="price">${num(i.preco)!=null?brl(num(i.preco)):'Preço a informar'}</p><button class="btn" onclick="add('${i.id}')">${cart[i.id]?'Adicionar mais ('+cart[i.id].q+')':'Adicionar'}</button></div></article>`).join('')
 :'<p class="muted" style="text-align:center;grid-column:1/-1">Nada encontrado nessa busca. Tenta outro nome ou categoria.</p>'}
 $('busca').addEventListener('input',e=>{busca=e.target.value;render()});
-function add(id){if(!cart[id])cart[id]={q:0,obs:''};cart[id].q++;renderCart();render();$('pedido').scrollIntoView({behavior:'smooth'})}
-function muda(id,d){cart[id].q+=d;if(cart[id].q<=0)delete cart[id];renderCart();render()}
-function obsItem(id,v){if(cart[id])cart[id].obs=v}
+function add(id){if(!cart[id])cart[id]={q:0,obs:''};cart[id].q++;gravar('luciano_cart',cart);renderCart();render()}
+function muda(id,d){cart[id].q+=d;if(cart[id].q<=0)delete cart[id];gravar('luciano_cart',cart);renderCart();render()}
+function removeItem(id){delete cart[id];gravar('luciano_cart',cart);renderCart();render()}
+function abrirCarrinho(){$('viewLoja').hidden=true;$('viewExtra').hidden=true;$('viewCarrinho').hidden=false;$('cartBar').classList.remove('show');window.scrollTo({top:0});renderCart()}
+function voltarLoja(){$('viewCarrinho').hidden=true;$('viewLoja').hidden=false;$('viewExtra').hidden=false;renderCart();document.getElementById('cardapio').scrollIntoView()}
+function irCheckout(){if(!Object.keys(cart).length)return;$('checkoutPanel').hidden=false;$('acoesCarrinho').hidden=true;renderCart();$('checkoutPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function obsItem(id,v){if(cart[id]){cart[id].obs=v;gravar('luciano_cart',cart)}}
 function totais(){let sub=0,temPreco=false,semPreco=false;
 Object.keys(cart).forEach(id=>{const i=menu.find(x=>x.id===id),pr=num(i.preco);
 if(pr!=null){sub+=pr*cart[id].q;temPreco=true}else semPreco=true});
 const entrega=$('tipo').value==='Entrega',taxa=entrega?num(cfg.taxa):0;
 return{sub,temPreco,semPreco,taxa,total:temPreco?sub+(taxa||0):null}}
-function renderCart(){const ids=Object.keys(cart),el=$('carrinho');
-if(!ids.length){el.innerHTML='<p class="muted">Seu pedido está vazio. Escolha um item do cardápio.</p>';return}
-const t=totais();
+function resumoHTML(t){return `<div class="totais">${t.temPreco?`Subtotal: <strong>${brl(t.sub)}</strong><br>`:''}${$('tipo').value==='Entrega'?`Taxa de entrega: <strong>${t.taxa!=null?brl(t.taxa):'a confirmar no WhatsApp'}</strong><br>`:'Retirada no balcão: <strong>sem taxa</strong><br>'}${t.total!=null?`Total${t.semPreco||($('tipo').value==='Entrega'&&t.taxa==null)?' parcial':''}: <strong>${brl(t.total)}</strong>`:''}${t.semPreco?'<br><small class="muted">Itens sem preço no cardápio são confirmados no WhatsApp.</small>':''}</div>`}
+function renderCart(){const ids=Object.keys(cart),el=$('carrinho'),qtd=ids.reduce((a,id)=>a+cart[id].q,0),t=totais();
+$('cartCount').textContent=qtd;
+$('cartTotalTop').textContent=t.total!=null?'· '+brl(t.total):'';
+$('cartBarTxt').textContent=qtd?`Ver carrinho · ${qtd} ${qtd===1?'item':'itens'}`:'Ver carrinho';
+$('cartBarTotal').textContent=t.total!=null?brl(t.total):'';
+$('cartBar').classList.toggle('show',qtd>0&&$('viewCarrinho').hidden);
+if(!ids.length){el.innerHTML='<div class="emptyCart"><p class="muted">Seu carrinho está vazio.</p><div class="actions"><button class="btn" onclick="voltarLoja()">Ver o cardápio</button></div></div>';
+$('acoesCarrinho').hidden=true;$('checkoutPanel').hidden=true;$('resumoCheckout').innerHTML='';return}
+$('acoesCarrinho').hidden=(!$('checkoutPanel').hidden);
 el.innerHTML=ids.map(id=>{const i=menu.find(x=>x.id===id),pr=num(i.preco);
-return `<div class="cartItem" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><strong>${i.nome}</strong>${pr!=null?'<br><small class="muted">'+brl(pr)+' cada</small>':''}</span><span class="qty"><button class="chip" onclick="muda('${id}',-1)" aria-label="Diminuir">−</button><strong>${cart[id].q}</strong><button class="chip" onclick="muda('${id}',1)" aria-label="Aumentar">+</button></span></div><input class="obsItem" placeholder="Observação deste item (ex.: sem cebola)" value="${(cart[id].obs||'').replace(/"/g,'&quot;')}" oninput="obsItem('${id}',this.value)"></div>`}).join('')
-+`<div class="totais">${t.temPreco?`Subtotal: <strong>${brl(t.sub)}</strong><br>`:''}${$('tipo').value==='Entrega'?`Taxa de entrega: <strong>${t.taxa!=null?brl(t.taxa):'a confirmar no WhatsApp'}</strong><br>`:'Retirada no balcão: <strong>sem taxa</strong><br>'}${t.total!=null?`Total${t.semPreco||($('tipo').value==='Entrega'&&t.taxa==null)?' parcial':''}: <strong>${brl(t.total)}</strong>`:''}${t.semPreco?'<br><small class="muted">Itens sem preço no cardápio são confirmados no WhatsApp.</small>':''}</div>`}
+return `<div class="cartItem" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><strong>${i.nome}</strong>${pr!=null?'<br><small class="muted">'+brl(pr)+' cada · '+brl(pr*cart[id].q)+'</small>':'<br><small class="muted">Preço a informar</small>'}</span><span class="qty"><button class="chip" onclick="muda('${id}',-1)" aria-label="Diminuir">−</button><strong>${cart[id].q}</strong><button class="chip" onclick="muda('${id}',1)" aria-label="Aumentar">+</button></span></div><input class="obsItem" placeholder="Observação deste item (ex.: sem cebola)" value="${(cart[id].obs||'').replace(/"/g,'&quot;')}" oninput="obsItem('${id}',this.value)"><button class="removeBtn" onclick="removeItem('${id}')">Remover item</button></div>`}).join('')
++resumoHTML(t);
+$('resumoCheckout').innerHTML='<p class="muted" style="margin:0">'+ids.map(id=>{const i=menu.find(x=>x.id===id);return cart[id].q+'x '+i.nome}).join(' · ')+'</p>'+resumoHTML(t)}
 function ajustaForm(){$('campoEndereco').hidden=$('tipo').value!=='Entrega';
 $('campoTroco').hidden=$('pagamento').value!=='Dinheiro na entrega';
 $('pixNota').hidden=$('pagamento').value!=='Pix';renderCart()}
@@ -152,7 +191,7 @@ t.total!=null?`Total${t.semPreco?' parcial':''}: ${brl(t.total)}`:'',
 `Pagamento: ${pedido.pagamento}${pedido.troco?' (troco pra '+pedido.troco+')':''}`,
 pedido.obs?'Obs: '+pedido.obs:'',fone?'Meu WhatsApp: '+fone:''].filter(Boolean);
 window.open('https://wa.me/5583993230569?text='+encodeURIComponent(partes.join('\n')),'_blank');
-aviso.innerHTML=`Pedido <strong>${codigo}</strong> montado e aberto no WhatsApp — é só enviar por lá. Guarde o código pra acompanhar aqui.`;
+cart={};gravar('luciano_cart',cart);render();$('cartCount').textContent='0';$('cartTotalTop').textContent='';$('cartBar').classList.remove('show');aviso.innerHTML=`Pedido <strong>${codigo}</strong> montado e aberto no WhatsApp — é só enviar por lá. Guarde o código pra acompanhar aqui.`;
 $('codPedido').value=codigo;mostraAndamento(pedido)};
 $('verFid').onclick=()=>{const f=$('foneFid').value.replace(/\D/g,'');
 const fid=ler('luciano_fidelidade',{}),n=fid[f]||0;
