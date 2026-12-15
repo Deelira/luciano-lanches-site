@@ -47,6 +47,13 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 .step{padding:9px 14px;border:1px solid var(--linha);font-size:13px;font-weight:700;opacity:.55}
 .step:first-child{border-radius:999px 0 0 999px}.step:last-child{border-radius:0 999px 999px 0}
 .step.done{background:var(--amarelo);color:#1c130a;opacity:1;border-color:var(--amarelo)}
+.pico{background:linear-gradient(135deg,#8f1d14,var(--vermelho));border-radius:18px;padding:16px 20px;margin-top:18px;font-weight:700;line-height:1.5}
+.sugRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha);text-align:left}
+.sugRow .btn{padding:10px 16px;flex:none}
+.cupomRow{display:flex;gap:10px}.cupomRow input{flex:1}.cupomRow .btn{flex:none;padding:12px 18px}
+.stars{display:flex;gap:6px;justify-content:center;margin:12px 0}.stars button{background:transparent;border:0;font-size:38px;line-height:1;cursor:pointer;color:#6b5a44;padding:4px}.stars button.on{color:var(--amarelo)}
+.repete{background:var(--card);border:1px solid var(--amarelo);border-radius:20px;padding:18px 20px;margin-top:20px;text-align:left}
+@media(max-width:820px){.cupomRow{flex-direction:column}.cupomRow .btn{width:100%}}
 .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 @media(max-width:820px){.benefits{grid-template-columns:1fr}.step{border-radius:999px!important;margin:3px}}
 @media(max-width:820px){.links{display:none}.heroGrid,.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.art{height:78px;font-size:30px}.cardBody{padding:10px}.card h3{font-size:14px}.card .muted{font-size:12px}.card .btn{padding:10px 6px;font-size:13px}.hero img{height:340px}.hero .actions{justify-content:center}h1{text-align:center}.hero p,.hero .statusWrap{text-align:center}}
@@ -55,6 +62,8 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 <main><div id="viewLoja" class="view"><section class="hero"><div class="wrap heroGrid"><div><span class="selo">HAMBURGUERIA ARTESANAL · CAJAZEIRAS-PB</span>
 <h1>Servindo bem para <em>servir sempre!</em></h1><p class="muted">Faça seu pedido e apaixone-se: monte aqui, do seu jeito, direto com a casa — sem intermediário. Ele chega prontinho no nosso WhatsApp, sem enrolação.</p>
 <p class="statusWrap"><span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Conferindo horário…</span></span></p>
+<div class="pico" id="picoAviso" hidden></div>
+<div class="repete" id="repeteBox" hidden></div>
 <div class="actions"><a class="btn red" href="#cardapio">Montar meu pedido</a><a class="btn ghost" href="https://www.instagram.com/lucianolancheshamburgueria" target="_blank" rel="noopener">@lucianolancheshamburgueria</a></div></div>
 <div class="heroArt"><div><p class="selo">QUINTETO DEGUSTAÇÃO</p><p class="big">Cinco mini<br><em>burgers</em></p><p class="muted">Uma caixa pra compartilhar com quem você gosta.</p></div></div></div></section>
 <section><div class="wrap"><div class="promo"><h2 id="promoTitulo">Combo do dia</h2><p id="promoTexto">Confira o combo e a promoção de hoje direto no pedido.</p><div class="actions"><a class="btn" href="#cardapio">Quero aproveitar</a></div></div></div></section>
@@ -75,17 +84,22 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 <div class="cartGrid">
 <div class="panel"><div class="stepTitle"><span class="stepNum">1</span><h2 style="font-size:26px;margin:0">Itens do pedido</h2></div>
 <div id="carrinho" style="margin-top:14px"></div>
+<div id="pecaTambem"></div>
 <div class="actions" id="acoesCarrinho"><button class="btn red" id="finalizarBtn" onclick="irCheckout()">Finalizar pedido</button></div></div>
 <div class="panel" id="checkoutPanel" hidden><div class="stepTitle"><span class="stepNum">2</span><h2 style="font-size:26px;margin:0">Finalizar pedido</h2></div>
 <div id="resumoCheckout" style="margin:14px 0"></div>
 <label>Seu nome<input id="nome" placeholder="Como te chamamos?"></label>
 <label>Seu WhatsApp<input id="fone" placeholder="(83) 9 9999-9999" inputmode="tel"></label>
 <label>Entrega ou retirada<select id="tipo"><option>Entrega</option><option>Retirada no balcão</option></select></label>
-<div id="campoEndereco"><label>Endereço de entrega<input id="endereco" placeholder="Rua, número, bairro"></label>
+<div id="campoEndereco"><label>Endereço de entrega<input id="endereco" placeholder="Rua e número"></label>
+<label>Bairro<select id="bairro"></select></label>
 <label>Ponto de referência<input id="referencia" placeholder="Perto de… (opcional)"></label></div>
 <label>Pagamento<select id="pagamento"><option>Pix</option><option>Dinheiro na entrega</option><option>Cartão na entrega</option></select></label>
 <div id="campoTroco" hidden><label>Precisa de troco pra quanto?<input id="troco" placeholder="Ex.: 50,00 (ou deixe vazio)"></label></div>
 <p class="muted" id="pixNota">Pagando no Pix, a gente te passa a chave no WhatsApp ao confirmar o pedido.</p>
+<label>Cupom de retorno (se tiver)<span class="cupomRow"><input id="cupom" placeholder="Ex.: VOLTEI10" style="text-transform:uppercase"><button type="button" class="btn ghost" id="aplicarCupom">Aplicar</button></span></label>
+<p class="muted" id="cupomMsg" style="margin:-6px 0 12px"></p>
+<div class="pico" id="picoCheckout" hidden style="margin:0 0 14px"></div>
 <label>Observações do pedido<textarea id="obs" rows="2" placeholder="Sem cebola, ponto da carne…"></textarea></label>
 <div class="actions"><button class="btn red" id="enviar">Enviar pedido no WhatsApp</button></div><p class="muted" id="aviso" style="text-align:center"></p></div>
 </div></div></section></div>
@@ -118,6 +132,24 @@ function gravar(k,v){localStorage.setItem(k,JSON.stringify(v))}
 
 let menu=ler('luciano_menu',PADRAO);PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});let promo=ler('luciano_promo',{}),cfg=ler('luciano_config',{}),cart=ler('luciano_cart',{}),cat='Todos',busca='';
 Object.keys(cart).forEach(id=>{if(!menu.some(i=>i.id===id))delete cart[id]});
+const CUPOM_PADRAO={codigo:'VOLTEI10',tipo:'percentual',valor:'10',ativo:true};
+function cupomCfg(){return cfg.cupom||CUPOM_PADRAO}
+function bairrosCfg(){if(Array.isArray(cfg.bairros)&&cfg.bairros.length)return cfg.bairros;
+return[{nome:'Centro',taxa:'5,00'},{nome:'Bairro dos Remédios',taxa:'6,00'},{nome:'Capoeiras',taxa:'7,00'},{nome:'Outro bairro',taxa:cfg.taxa||''}]}
+let cupomAplicado=ler('luciano_cupom_aplicado','');
+function descontoDe(sub){const c=cupomCfg();if(!c.ativo||!cupomAplicado||cupomAplicado.toUpperCase()!==(c.codigo||'').toUpperCase())return 0;
+const v=num(c.valor);if(v==null||sub<=0)return 0;
+return Math.min(sub,c.tipo==='valor'?v:sub*v/100)}
+function emPico(){const ini=num(cfg.picoInicio),fim=num(cfg.picoFim);
+const a=ini!=null?ini:19,b=fim!=null?fim:21,n=new Date(),m=n.getHours()+n.getMinutes()/60;
+return abertoAgora()&&m>=a&&m<b}
+function textoPico(){return cfg.picoMsg||('Horário de pico agora: a chapa está cheia e seu pedido pode levar '+(cfg.tempoPico||'15 a 25 min a mais')+'. A gente capricha igual — só não estranha a espera.')}
+function mostraPico(){const on=emPico();['picoAviso','picoCheckout'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=!on;el.textContent=on?textoPico():''}})}
+function montaBairros(){const sel=document.getElementById('bairro');if(!sel)return;
+const atual=sel.value;sel.innerHTML=bairrosCfg().map(b=>`<option value="${b.nome}">${b.nome}${num(b.taxa)!=null?' — taxa '+brl(num(b.taxa)):' — taxa a confirmar'}</option>`).join('');
+if(atual&&bairrosCfg().some(b=>b.nome===atual))sel.value=atual}
+function taxaAtual(){const b=bairrosCfg().find(x=>x.nome===(document.getElementById('bairro')||{}).value);
+if(b&&num(b.taxa)!=null)return num(b.taxa);return num(cfg.taxa)}
 if(promo.titulo)document.getElementById('promoTitulo').textContent=promo.titulo;
 if(promo.texto)document.getElementById('promoTexto').textContent=promo.texto;
 const $=id=>document.getElementById(id);
@@ -128,7 +160,7 @@ const abre=num(cfg.abre)||17.5,fecha=num(cfg.fecha)||23,n=new Date(),m=n.getHour
 return m>=abre&&m<fecha}
 function status(){const aberto=abertoAgora();
 $('dot').className='dot'+(aberto?'':' off');
-$('statusTxt').textContent=aberto?'Aberto agora · peça direto da casa':'Fechado agora · abrimos às 17h30';}
+$('statusTxt').textContent=aberto?'Aberto agora · peça direto da casa'+(cfg.tempo?' · entrega em '+cfg.tempo:''):'Fechado agora · abrimos às 17h30';mostraPico();}
 status();setInterval(status,60000);
 function filtros(){const cats=['Todos',...new Set(menu.filter(i=>i.disponivel!==false).map(i=>i.cat))];
 $('filtros').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';filtros();render()">${c}</button>`).join('')}
@@ -147,9 +179,17 @@ function obsItem(id,v){if(cart[id]){cart[id].obs=v;gravar('luciano_cart',cart)}}
 function totais(){let sub=0,temPreco=false,semPreco=false;
 Object.keys(cart).forEach(id=>{const i=menu.find(x=>x.id===id),pr=num(i.preco);
 if(pr!=null){sub+=pr*cart[id].q;temPreco=true}else semPreco=true});
-const entrega=$('tipo').value==='Entrega',taxa=entrega?num(cfg.taxa):0;
-return{sub,temPreco,semPreco,taxa,total:temPreco?sub+(taxa||0):null}}
-function resumoHTML(t){return `<div class="totais">${t.temPreco?`Subtotal: <strong>${brl(t.sub)}</strong><br>`:''}${$('tipo').value==='Entrega'?`Taxa de entrega: <strong>${t.taxa!=null?brl(t.taxa):'a confirmar no WhatsApp'}</strong><br>`:'Retirada no balcão: <strong>sem taxa</strong><br>'}${t.total!=null?`Total${t.semPreco||($('tipo').value==='Entrega'&&t.taxa==null)?' parcial':''}: <strong>${brl(t.total)}</strong>`:''}${t.semPreco?'<br><small class="muted">Itens sem preço no cardápio são confirmados no WhatsApp.</small>':''}</div>`}
+const entrega=$('tipo').value==='Entrega',taxa=entrega?taxaAtual():0,desconto=descontoDe(sub);
+return{sub,temPreco,semPreco,taxa,desconto,total:temPreco?sub-desconto+(taxa||0):null}}
+function resumoHTML(t){return `<div class="totais">${t.temPreco?`Subtotal: <strong>${brl(t.sub)}</strong><br>`:''}${t.desconto>0?`Cupom ${cupomAplicado.toUpperCase()}: <strong>− ${brl(t.desconto)}</strong><br>`:''}${$('tipo').value==='Entrega'?`Taxa de entrega${$('bairro').value?' ('+$('bairro').value+')':''}: <strong>${t.taxa!=null?brl(t.taxa):'a confirmar no WhatsApp'}</strong><br>`:'Retirada no balcão: <strong>sem taxa</strong><br>'}${t.total!=null?`Total${t.semPreco||($('tipo').value==='Entrega'&&t.taxa==null)?' parcial':''}: <strong>${brl(t.total)}</strong>`:''}${t.semPreco?'<br><small class="muted">Itens sem preço no cardápio são confirmados no WhatsApp.</small>':''}</div>`}
+function renderSugestoes(){const el=$('pecaTambem');if(!el)return;
+const noCarrinho=Object.keys(cart);
+if(!noCarrinho.length){el.innerHTML='';return}
+const ordem={'Acompanhamentos':0,'Sobremesas':1,'Bebidas':2,'Destaques':3};
+const sug=menu.filter(i=>i.disponivel!==false&&!cart[i.id])
+.sort((a,b)=>(ordem[a.cat]??4)-(ordem[b.cat]??4)).slice(0,3);
+el.innerHTML=sug.length?'<h3 style="margin:22px 0 4px">Peça também</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Pra completar o pedido, do jeitinho que a casa indica:</p>'
++sug.map(i=>`<div class="sugRow"><span><strong>${i.nome}</strong><br><small class="muted">${i.cat}${num(i.preco)!=null?' · '+brl(num(i.preco)):''}</small></span><button class="btn" onclick="add('${i.id}')">Adicionar</button></div>`).join(''):''}
 function renderCart(){const ids=Object.keys(cart),el=$('carrinho'),qtd=ids.reduce((a,id)=>a+cart[id].q,0),t=totais();
 $('cartCount').textContent=qtd;
 $('cartTotalTop').textContent=t.total!=null?'· '+brl(t.total):'';
@@ -157,21 +197,54 @@ $('cartBarTxt').textContent=qtd?`Ver carrinho · ${qtd} ${qtd===1?'item':'itens'
 $('cartBarTotal').textContent=t.total!=null?brl(t.total):'';
 $('cartBar').classList.toggle('show',qtd>0&&$('viewCarrinho').hidden);
 if(!ids.length){el.innerHTML='<div class="emptyCart"><p class="muted">Seu carrinho está vazio.</p><div class="actions"><button class="btn" onclick="voltarLoja()">Ver o cardápio</button></div></div>';
-$('acoesCarrinho').hidden=true;$('checkoutPanel').hidden=true;$('resumoCheckout').innerHTML='';return}
+$('acoesCarrinho').hidden=true;$('checkoutPanel').hidden=true;$('resumoCheckout').innerHTML='';renderSugestoes();return}
 $('acoesCarrinho').hidden=(!$('checkoutPanel').hidden);
 el.innerHTML=ids.map(id=>{const i=menu.find(x=>x.id===id),pr=num(i.preco);
 return `<div class="cartItem" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><strong>${i.nome}</strong>${pr!=null?'<br><small class="muted">'+brl(pr)+' cada · '+brl(pr*cart[id].q)+'</small>':'<br><small class="muted">Preço a informar</small>'}</span><span class="qty"><button class="chip" onclick="muda('${id}',-1)" aria-label="Diminuir">−</button><strong>${cart[id].q}</strong><button class="chip" onclick="muda('${id}',1)" aria-label="Aumentar">+</button></span></div><input class="obsItem" placeholder="Observação deste item (ex.: sem cebola)" value="${(cart[id].obs||'').replace(/"/g,'&quot;')}" oninput="obsItem('${id}',this.value)"><button class="removeBtn" onclick="removeItem('${id}')">Remover item</button></div>`}).join('')
 +resumoHTML(t);
+renderSugestoes();
 $('resumoCheckout').innerHTML='<p class="muted" style="margin:0">'+ids.map(id=>{const i=menu.find(x=>x.id===id);return cart[id].q+'x '+i.nome}).join(' · ')+'</p>'+resumoHTML(t)}
 function ajustaForm(){$('campoEndereco').hidden=$('tipo').value!=='Entrega';
 $('campoTroco').hidden=$('pagamento').value!=='Dinheiro na entrega';
 $('pixNota').hidden=$('pagamento').value!=='Pix';renderCart()}
 $('tipo').addEventListener('change',ajustaForm);$('pagamento').addEventListener('change',ajustaForm);
+$('bairro').addEventListener('change',renderCart);
+$('aplicarCupom').onclick=()=>{const cod=$('cupom').value.trim().toUpperCase(),c=cupomCfg();
+if(cod&&c.ativo&&cod===(c.codigo||'').toUpperCase()){cupomAplicado=cod;gravar('luciano_cupom_aplicado',cod);
+$('cupomMsg').textContent='Cupom aplicado: '+(c.tipo==='valor'?brl(num(c.valor)||0)+' de desconto':(c.valor||'')+'% de desconto')+' no subtotal. Bom retorno!'}
+else{cupomAplicado='';gravar('luciano_cupom_aplicado','');
+$('cupomMsg').textContent=cod?'Esse cupom não está valendo agora. Confere o código ou pede sem cupom mesmo.':''}
+renderCart()};
+if(cupomAplicado)$('cupom').value=cupomAplicado;
 const ETAPAS=['Novo','Preparando','Saiu pra entrega','Entregue'];
+function avaliacaoHTML(ped){const avs=ler('luciano_avaliacoes',{}),minha=avs[ped.codigo];
+if(minha)return `<p class="muted">Sua avaliação: <strong style="color:var(--amarelo)">${'★'.repeat(minha.nota)}${'☆'.repeat(5-minha.nota)}</strong> — obrigado por contar pra gente!</p>`;
+if(!['Entregue','Concluído'].includes(ped.status))return '<p class="muted">Quando seu pedido chegar, volta aqui com o código e conta pra gente como foi.</p>';
+return `<h3 style="margin:18px 0 0">Como foi seu pedido?</h3><div class="stars" role="radiogroup" aria-label="Avaliar pedido">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} estrela(s)" onclick="avaliar('${ped.codigo}',${n})">★</button>`).join('')}</div><p class="muted" id="avMsg">Toque nas estrelas. Sua opinião ajuda a casa a servir sempre melhor.</p>`}
+function avaliar(codigo,nota){const avs=ler('luciano_avaliacoes',{});
+avs[codigo]={nota,quando:new Date().toLocaleString('pt-BR')};gravar('luciano_avaliacoes',avs);
+const ped=ler('luciano_pedidos',[]).find(p=>p.codigo===codigo);mostraAndamento(ped);
+const c=cupomCfg();const el=$('andamento');
+if(c.ativo&&c.codigo)el.innerHTML+=`<p class="pico" style="text-align:center">Pra você voltar: use o cupom <strong>${c.codigo}</strong> no próximo pedido${c.tipo==='valor'?' e ganhe '+brl(num(c.valor)||0)+' de desconto':' e ganhe '+(c.valor||'')+'% de desconto'}.</p>`}
 function mostraAndamento(ped){const el=$('andamento');
 if(!ped){el.innerHTML='<p class="muted">Pedido não encontrado neste aparelho. Confira o código ou chama a gente no WhatsApp.</p>';return}
 const idx=Math.max(0,ETAPAS.indexOf(ped.status==='Concluído'?'Entregue':ped.status));
-el.innerHTML=`<p><strong>Pedido ${ped.codigo}</strong> · ${ped.nome}<br><small class="muted">${ped.quando} · ${ped.tipo} · ${ped.pagamento}</small></p><div class="steps">${ETAPAS.map((e,i)=>`<span class="step ${i<=idx?'done':''}">${e}</span>`).join('')}</div><p class="muted">${ped.status==='Cancelado'?'Este pedido foi cancelado. Qualquer dúvida, chama no WhatsApp.':'Status atual: <strong>'+ETAPAS[idx]+'</strong>. A gente te avisa no WhatsApp a cada mudança.'}</p>`}
+const tempo=cfg.tempo||'40 a 60 min';
+el.innerHTML=`<p><strong>Pedido ${ped.codigo}</strong> · ${ped.nome}<br><small class="muted">${ped.quando} · ${ped.tipo}${ped.bairro?' · '+ped.bairro:''} · ${ped.pagamento}</small></p>
+${ped.itens?'<p class="muted" style="text-align:left">'+ped.itens.join('<br>')+'</p>':''}
+<div class="steps">${ETAPAS.map((e,i)=>`<span class="step ${i<=idx&&ped.status!=='Cancelado'?'done':''}">${e}</span>`).join('')}</div>
+<p class="muted">${ped.status==='Cancelado'?'Este pedido foi cancelado. Qualquer dúvida, chama no WhatsApp.':'Status atual: <strong>'+ETAPAS[idx]+'</strong>'+(idx<3?' · previsão de '+(ped.tipo==='Entrega'?'entrega':'retirada')+': '+tempo+(emPico()?' (horário de pico: pode passar um pouco)':''):'')+'. A gente te avisa no WhatsApp a cada mudança.'}${ped.atualizadoEm?'<br><small>Última atualização: '+ped.atualizadoEm+'</small>':''}</p>
+<div class="actions"><button class="btn ghost" onclick="mostraAndamento(ler('luciano_pedidos',[]).find(p=>p.codigo==='${ped.codigo}'))">Atualizar andamento</button></div>
+${avaliacaoHTML(ped)}`}
+function repetirUltimo(){const ped=ler('luciano_pedidos',[]).find(p=>p.itensCart&&Object.keys(p.itensCart).length);
+if(!ped)return;cart={};
+Object.keys(ped.itensCart).forEach(id=>{if(menu.some(i=>i.id===id&&i.disponivel!==false))cart[id]={q:ped.itensCart[id].q,obs:ped.itensCart[id].obs||''}});
+gravar('luciano_cart',cart);render();abrirCarrinho()}
+function mostraRepete(){const ped=ler('luciano_pedidos',[]).find(p=>p.itensCart&&Object.keys(p.itensCart).length);
+const el=$('repeteBox');if(!el)return;
+if(!ped){el.hidden=true;return}
+el.hidden=false;
+el.innerHTML=`<strong>De novo o de sempre, ${ped.nome.split(' ')[0]}?</strong><p class="muted" style="margin:6px 0 12px">Seu último pedido (${ped.codigo}): ${Object.keys(ped.itensCart).map(id=>{const i=menu.find(x=>x.id===id);return i?ped.itensCart[id].q+'x '+i.nome:''}).filter(Boolean).join(' · ')}</p><button class="btn red" onclick="repetirUltimo()">Pedir de novo em 1 toque</button>`}
 $('verPedido').onclick=()=>{const cod=$('codPedido').value.trim().toUpperCase();
 mostraAndamento(ler('luciano_pedidos',[]).find(p=>(p.codigo||'').toUpperCase()===cod))};
 $('enviar').onclick=()=>{const ids=Object.keys(cart),aviso=$('aviso');
@@ -182,22 +255,23 @@ if(tipo==='Entrega'&&!endereco){aviso.textContent='Pra entrega, preciso do seu e
 const t=totais(),codigo='LL-'+Math.floor(1000+Math.random()*9000);
 const linhas=ids.map(id=>{const i=menu.find(x=>x.id===id),pr=num(i.preco);
 return `• ${cart[id].q}x ${i.nome}${pr!=null?' — '+brl(pr*cart[id].q):''}${cart[id].obs?' ('+cart[id].obs+')':''}`});
-const pedido={id:Date.now(),codigo,nome,fone,itens:linhas,tipo,endereco,referencia:$('referencia').value.trim(),pagamento:$('pagamento').value,troco:$('troco').value.trim(),obs:$('obs').value.trim(),taxa:t.taxa,total:t.total,status:'Novo',quando:new Date().toLocaleString('pt-BR')};
+const pedido={id:Date.now(),codigo,nome,fone,itens:linhas,itensCart:JSON.parse(JSON.stringify(cart)),bairro:tipo==='Entrega'?$('bairro').value:'',cupom:t.desconto>0?cupomAplicado.toUpperCase():'',desconto:t.desconto,tipo,endereco,referencia:$('referencia').value.trim(),pagamento:$('pagamento').value,troco:$('troco').value.trim(),obs:$('obs').value.trim(),taxa:t.taxa,total:t.total,status:'Novo',quando:new Date().toLocaleString('pt-BR')};
 const pedidos=ler('luciano_pedidos',[]);pedidos.unshift(pedido);gravar('luciano_pedidos',pedidos);
 const partes=[`Olá, Luciano Lanches! Sou ${nome} e quero pedir direto da casa (pedido ${codigo}):`,...linhas,'',
-tipo==='Entrega'?`Entrega: ${endereco}${pedido.referencia?' — '+pedido.referencia:''}`:'Retirada no balcão',
-tipo==='Entrega'?`Taxa de entrega: ${t.taxa!=null?brl(t.taxa):'a confirmar'}`:'',
+tipo==='Entrega'?`Entrega: ${endereco}${pedido.bairro?' — '+pedido.bairro:''}${pedido.referencia?' ('+pedido.referencia+')':''}`:'Retirada no balcão',
+tipo==='Entrega'?`Taxa de entrega${pedido.bairro?' ('+pedido.bairro+')':''}: ${t.taxa!=null?brl(t.taxa):'a confirmar'}`:'',
+t.desconto>0?`Cupom ${pedido.cupom}: − ${brl(t.desconto)}`:'',
 t.total!=null?`Total${t.semPreco?' parcial':''}: ${brl(t.total)}`:'',
 `Pagamento: ${pedido.pagamento}${pedido.troco?' (troco pra '+pedido.troco+')':''}`,
 pedido.obs?'Obs: '+pedido.obs:'',fone?'Meu WhatsApp: '+fone:''].filter(Boolean);
 window.open('https://wa.me/5583993230569?text='+encodeURIComponent(partes.join('\n')),'_blank');
-cart={};gravar('luciano_cart',cart);render();$('cartCount').textContent='0';$('cartTotalTop').textContent='';$('cartBar').classList.remove('show');aviso.innerHTML=`Pedido <strong>${codigo}</strong> montado e aberto no WhatsApp — é só enviar por lá. Guarde o código pra acompanhar aqui.`;
+cart={};gravar('luciano_cart',cart);render();$('cartCount').textContent='0';$('cartTotalTop').textContent='';$('cartBar').classList.remove('show');const cRet=cupomCfg();aviso.innerHTML=`Pedido <strong>${codigo}</strong> montado e aberto no WhatsApp — é só enviar por lá. Guarde o código pra acompanhar aqui.`+(cRet.ativo&&cRet.codigo?`<br>Pra próxima: cupom de retorno <strong>${cRet.codigo}</strong>.`:'');mostraRepete();
 $('codPedido').value=codigo;mostraAndamento(pedido)};
 $('verFid').onclick=()=>{const f=$('foneFid').value.replace(/\D/g,'');
 const fid=ler('luciano_fidelidade',{}),n=fid[f]||0;
 $('stamps').textContent='●'.repeat(Math.min(n,10))+'○'.repeat(Math.max(0,10-n));
 $('fidTxt').textContent=f?`Você tem ${n} carimbo(s). Faltam ${Math.max(0,10-n)} pro lanche por nossa conta.`:'Digite seu WhatsApp com DDD.'};
-filtros();render();ajustaForm();
+montaBairros();filtros();render();ajustaForm();mostraRepete();mostraPico();
 const ultimo=ler('luciano_pedidos',[])[0];
 if(ultimo&&ultimo.codigo){$('codPedido').value=ultimo.codigo;mostraAndamento(ultimo)}
 </script></body></html>

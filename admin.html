@@ -39,10 +39,22 @@ footer{background:#0d0b09!important;color:#fff8ec!important;padding:42px 0;text-
 <section id="tab-cardapio" class="panel"><h3>Cardápio e preços</h3><div id="listaMenu"></div>
 <h3>Novo item</h3><input id="nNome" placeholder="Nome do item"><input id="nCat" placeholder="Categoria (ex.: Burgers)"><input id="nDesc" placeholder="Descrição"><input id="nPreco" placeholder="Preço (ex.: 24,90)"><div class="actions"><button class="btn" id="addItem">Adicionar item</button></div></section>
 <section id="tab-promo" class="panel" hidden><h3>Combo do dia / promoção</h3><input id="pTitulo" placeholder="Título (ex.: Combo do dia)"><textarea id="pTexto" rows="3" placeholder="Texto da promoção"></textarea><div class="actions"><button class="btn red" id="salvarPromo">Publicar na página</button></div></section>
-<section id="tab-pedidos" class="panel" hidden><h3>Pedidos recebidos</h3><div id="listaPedidos"></div></section>
+<section id="tab-pedidos" class="panel" hidden><h3>Pedidos recebidos</h3><div id="listaPedidos"></div><h3 style="margin-top:28px">Avaliações dos clientes</h3><div id="listaAvaliacoes"></div></section>
 <section id="tab-config" class="panel" hidden><h3>Entrega, horários e loja aberta</h3>
 <p class="muted">Seu canal próprio de pedidos: sem mensalidade de plataforma para receber pedido. Você define a taxa e o horário, o pedido chega direto no seu WhatsApp.</p>
-<label>Taxa de entrega (R$)<input id="cTaxa" placeholder="Ex.: 5,00 — vazio = a confirmar"></label>
+<label>Taxa de entrega padrão (R$)<input id="cTaxa" placeholder="Ex.: 5,00 — vazio = a confirmar"></label>
+<label>Taxa por bairro (um por linha: Bairro: valor)<textarea id="cBairros" rows="4" placeholder="Centro: 5,00&#10;Bairro dos Remédios: 6,00&#10;Capoeiras: 7,00"></textarea></label>
+<h3>Cupom de retorno</h3>
+<p class="muted">O cliente digita o código ao finalizar e o desconto entra no total e na mensagem do WhatsApp. É o cupom que aparece pra ele depois do pedido e da avaliação.</p>
+<label>Código do cupom<input id="cCupomCodigo" placeholder="Ex.: VOLTEI10"></label>
+<label>Tipo de desconto<select id="cCupomTipo"><option value="percentual">Percentual (%)</option><option value="valor">Valor fixo (R$)</option></select></label>
+<label>Valor do desconto<input id="cCupomValor" placeholder="Ex.: 10 (para 10% ou R$ 10)"></label>
+<label>Cupom ativo?<select id="cCupomAtivo"><option value="sim">Ativo</option><option value="nao">Desligado</option></select></label>
+<h3>Horário de pico</h3>
+<label>Pico começa às (hora, ex.: 19)<input id="cPicoInicio" placeholder="19"></label>
+<label>Pico termina às (hora, ex.: 21)<input id="cPicoFim" placeholder="21"></label>
+<label>Tempo extra no pico<input id="cTempoPico" placeholder="Ex.: 15 a 25 min a mais"></label>
+<label>Aviso de pico (vazio = texto padrão)<textarea id="cPicoMsg" rows="2" placeholder="Horário de pico agora: seu pedido pode demorar um pouco mais."></textarea></label>
 <label>Tempo médio de entrega<input id="cTempo" placeholder="Ex.: 40 a 60 min"></label>
 <label>Abre às (hora, ex.: 17,5 = 17h30)<input id="cAbre" placeholder="17,5"></label>
 <label>Fecha às (hora)<input id="cFecha" placeholder="23"></label>
@@ -70,7 +82,7 @@ function gravar(k,v){localStorage.setItem(k,JSON.stringify(v))}
 
 let menu=ler('luciano_menu',PADRAO);PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});
 function metricas(){const p=ler('luciano_pedidos',[]),f=ler('luciano_fidelidade',{});
-document.getElementById('metricas').innerHTML=[['Pedidos novos',p.filter(x=>x.status==='Novo').length],['Em preparo / a caminho',p.filter(x=>['Preparando','Saiu pra entrega'].includes(x.status)).length],['Entregues',p.filter(x=>['Entregue','Concluído'].includes(x.status)).length],['Itens no cardápio',menu.length],['Clientes na fidelidade',Object.keys(f).length]].map(x=>`<div class="card"><div class="cardBody" style="text-align:center"><h3 style="font-size:38px;color:var(--amarelo)">${x[1]}</h3><p class="muted">${x[0]}</p></div></div>`).join('')}
+document.getElementById('metricas').innerHTML=[['Pedidos novos',p.filter(x=>x.status==='Novo').length],['Em preparo / a caminho',p.filter(x=>['Preparando','Saiu pra entrega'].includes(x.status)).length],['Entregues',p.filter(x=>['Entregue','Concluído'].includes(x.status)).length],['Itens no cardápio',menu.length],['Clientes na fidelidade',Object.keys(f).length],['Avaliação média',(()=>{const a=Object.values(ler('luciano_avaliacoes',{}));return a.length?(a.reduce((x,y)=>x+y.nota,0)/a.length).toFixed(1).replace('.',',')+' ★':'—'})()]].map(x=>`<div class="card"><div class="cardBody" style="text-align:center"><h3 style="font-size:38px;color:var(--amarelo)">${x[1]}</h3><p class="muted">${x[0]}</p></div></div>`).join('')}
 function listaMenu(){document.getElementById('listaMenu').innerHTML=menu.map((i,idx)=>`<div class="cartItem" style="display:block">
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><strong>${i.nome}</strong>
 <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="font-size:13px"><input type="checkbox" style="width:auto;margin:0 4px 0 0" ${i.disponivel!==false?'checked':''} onchange="menu[${idx}].disponivel=this.checked;gravar('luciano_menu',menu)">Disponível</label>
@@ -84,9 +96,13 @@ function listaMenu(){document.getElementById('listaMenu').innerHTML=menu.map((i,
 function listaPedidos(){const p=ler('luciano_pedidos',[]);
 const ordem={'Novo':0,'Preparando':1,'Saiu pra entrega':2,'Entregue':3,'Concluído':3,'Cancelado':4};
 const lista=p.map((x,idx)=>({x,idx})).sort((a,b)=>(ordem[a.x.status]??0)-(ordem[b.x.status]??0));
-document.getElementById('listaPedidos').innerHTML=lista.length?lista.map(({x,idx})=>`<div class="cartItem"><span><strong>${x.codigo?x.codigo+' · ':''}${x.nome}</strong> · ${x.quando}<br>${x.itens.join('<br>')}<br><small class="muted">${x.tipo}${x.endereco?' — '+x.endereco:''}${x.referencia?' ('+x.referencia+')':''} · ${x.pagamento}${x.troco?' · troco pra '+x.troco:''}${x.fone?' · '+x.fone:''}${x.obs?' · Obs: '+x.obs:''}${x.total!=null?' · Total R$ '+Number(x.total).toFixed(2).replace('.',','):''}</small></span>
-<span style="display:flex;flex-direction:column;gap:8px;align-items:center"><select style="width:170px;margin:0" onchange="const a=ler('luciano_pedidos',[]);a[${idx}].status=this.value;gravar('luciano_pedidos',a);listaPedidos();metricas()">${['Novo','Preparando','Saiu pra entrega','Entregue','Cancelado'].map(st=>`<option ${st===(x.status==='Concluído'?'Entregue':x.status)?'selected':''}>${st}</option>`).join('')}</select>
+document.getElementById('listaPedidos').innerHTML=lista.length?lista.map(({x,idx})=>`<div class="cartItem"><span><strong>${x.codigo?x.codigo+' · ':''}${x.nome}</strong> · ${x.quando}<br>${x.itens.join('<br>')}<br><small class="muted">${x.tipo}${x.endereco?' — '+x.endereco:''}${x.bairro?' · '+x.bairro:''}${x.cupom?' · cupom '+x.cupom:''}${x.referencia?' ('+x.referencia+')':''} · ${x.pagamento}${x.troco?' · troco pra '+x.troco:''}${x.fone?' · '+x.fone:''}${x.obs?' · Obs: '+x.obs:''}${x.total!=null?' · Total R$ '+Number(x.total).toFixed(2).replace('.',','):''}</small></span>
+<span style="display:flex;flex-direction:column;gap:8px;align-items:center"><select style="width:170px;margin:0" onchange="const a=ler('luciano_pedidos',[]);a[${idx}].status=this.value;a[${idx}].atualizadoEm=new Date().toLocaleString('pt-BR');gravar('luciano_pedidos',a);listaPedidos();metricas()">${['Novo','Preparando','Saiu pra entrega','Entregue','Cancelado'].map(st=>`<option ${st===(x.status==='Concluído'?'Entregue':x.status)?'selected':''}>${st}</option>`).join('')}</select>
 ${x.fone?`<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${x.fone.replace(/\D/g,'')}?text=${encodeURIComponent('Olá, '+x.nome+'! Seu pedido '+(x.codigo||'')+' está: '+(x.status==='Concluído'?'Entregue':x.status)+'.')}">Avisar no WhatsApp</a>`:''}</span></div>`).join(''):'<p class="muted">Nenhum pedido registrado ainda neste aparelho. Na versão oficial, os pedidos de todos os clientes chegam aqui.</p>'}
+function listaAvaliacoes(){const avs=ler('luciano_avaliacoes',{}),ks=Object.keys(avs);
+const el=document.getElementById('listaAvaliacoes');if(!el)return;
+el.innerHTML=ks.length?ks.map(k=>`<div class="cartItem"><span><strong>${k}</strong> <small class="muted">${avs[k].quando||''}</small></span><strong style="color:var(--amarelo)">${'★'.repeat(avs[k].nota)}${'☆'.repeat(5-avs[k].nota)}</strong></div>`).join('')
+:'<p class="muted">Nenhuma avaliação ainda. Quando o pedido for entregue, o cliente avalia com o código dele na página.</p>'}
 function listaFid(){const f=ler('luciano_fidelidade',{}),ks=Object.keys(f);
 document.getElementById('listaFid').innerHTML=ks.length?ks.map(k=>`<div class="cartItem"><span>${k}</span><strong>${f[k]} carimbo(s)</strong></div>`).join(''):'<p class="muted">Nenhum cliente na fidelidade ainda.</p>'}
 function abrir(){document.getElementById('login').hidden=true;document.getElementById('painel').hidden=false;document.getElementById('sair').hidden=false;
@@ -95,7 +111,18 @@ const cfg=ler('luciano_config',{});
 document.getElementById('cTaxa').value=cfg.taxa||'';document.getElementById('cTempo').value=cfg.tempo||'';
 document.getElementById('cAbre').value=cfg.abre||'';document.getElementById('cFecha').value=cfg.fecha||'';
 document.getElementById('cModo').value=cfg.modo||'auto';
-metricas();listaMenu();listaPedidos();listaFid()}
+const bairros=Array.isArray(cfg.bairros)&&cfg.bairros.length?cfg.bairros:[{nome:'Centro',taxa:'5,00'},{nome:'Bairro dos Remédios',taxa:'6,00'},{nome:'Capoeiras',taxa:'7,00'},{nome:'Outro bairro',taxa:cfg.taxa||''}];
+document.getElementById('cBairros').value=bairros.map(b=>b.nome+': '+(b.taxa||'')).join('\n');
+const cupom=cfg.cupom||{codigo:'VOLTEI10',tipo:'percentual',valor:'10',ativo:true};
+document.getElementById('cCupomCodigo').value=cupom.codigo||'';
+document.getElementById('cCupomTipo').value=cupom.tipo||'percentual';
+document.getElementById('cCupomValor').value=cupom.valor||'';
+document.getElementById('cCupomAtivo').value=cupom.ativo===false?'nao':'sim';
+document.getElementById('cPicoInicio').value=cfg.picoInicio||'19';
+document.getElementById('cPicoFim').value=cfg.picoFim||'21';
+document.getElementById('cTempoPico').value=cfg.tempoPico||'';
+document.getElementById('cPicoMsg').value=cfg.picoMsg||'';
+metricas();listaMenu();listaPedidos();listaFid();listaAvaliacoes()}
 if(localStorage.getItem('luciano_adm')==='1')abrir();
 document.getElementById('entrar').onclick=()=>{if(document.getElementById('user').value.trim()==='luciano'&&document.getElementById('pass').value==='demo123'){localStorage.setItem('luciano_adm','1');abrir()}else document.getElementById('loginErro').textContent='Usuário ou senha incorretos.'};
 document.getElementById('sair').onclick=()=>{localStorage.removeItem('luciano_adm');location.reload()};
@@ -105,8 +132,12 @@ document.getElementById('addItem').onclick=()=>{const nome=document.getElementBy
 menu.push({id:'item'+Date.now(),nome,cat:document.getElementById('nCat').value.trim()||'Destaques',desc:document.getElementById('nDesc').value.trim(),preco:document.getElementById('nPreco').value.trim(),img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=80'});
 gravar('luciano_menu',menu);listaMenu();metricas()};
 document.getElementById('salvarPromo').onclick=()=>{gravar('luciano_promo',{titulo:document.getElementById('pTitulo').value,texto:document.getElementById('pTexto').value});alert('Promoção publicada na página.')};
-document.getElementById('salvarConfig').onclick=()=>{gravar('luciano_config',{taxa:document.getElementById('cTaxa').value.trim(),tempo:document.getElementById('cTempo').value.trim(),abre:document.getElementById('cAbre').value.trim(),fecha:document.getElementById('cFecha').value.trim(),modo:document.getElementById('cModo').value});
-document.getElementById('configOk').textContent='Configurações salvas. A página já usa a nova taxa e o novo status.'};
+document.getElementById('salvarConfig').onclick=()=>{
+const bairros=document.getElementById('cBairros').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(':');return i>0?{nome:l.slice(0,i).trim(),taxa:l.slice(i+1).trim()}:{nome:l,taxa:''}});
+gravar('luciano_config',{taxa:document.getElementById('cTaxa').value.trim(),bairros,tempo:document.getElementById('cTempo').value.trim(),abre:document.getElementById('cAbre').value.trim(),fecha:document.getElementById('cFecha').value.trim(),modo:document.getElementById('cModo').value,
+cupom:{codigo:document.getElementById('cCupomCodigo').value.trim().toUpperCase(),tipo:document.getElementById('cCupomTipo').value,valor:document.getElementById('cCupomValor').value.trim(),ativo:document.getElementById('cCupomAtivo').value==='sim'},
+picoInicio:document.getElementById('cPicoInicio').value.trim(),picoFim:document.getElementById('cPicoFim').value.trim(),tempoPico:document.getElementById('cTempoPico').value.trim(),picoMsg:document.getElementById('cPicoMsg').value.trim()});
+document.getElementById('configOk').textContent='Configurações salvas. A página já usa taxa por bairro, cupom, pico e o novo status.'};
 document.getElementById('addCarimbo').onclick=()=>{const f=document.getElementById('fFone').value.replace(/\D/g,'');if(!f)return;
 const fid=ler('luciano_fidelidade',{});fid[f]=(fid[f]||0)+1;gravar('luciano_fidelidade',fid);listaFid();metricas()};
 const lidas=ler('luciano_novidades_lidas',[]),novas=(window.NOVIDADES||[]).filter(n=>!lidas.includes(n.id));

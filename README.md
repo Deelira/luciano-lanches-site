@@ -1,3 +1,5 @@
 # Luciano Lanches & Hamburgueria — sistema próprio de pedidos (exemplo)
 
 Canal próprio para o cliente pedir direto da casa, sem mensalidade de plataforma de delivery: cardápio com categorias e busca, carrinho com quantidades e observações, entrega ou retirada, taxa de entrega configurável, Pix/dinheiro/cartão na entrega, pedido enviado ao WhatsApp da loja, acompanhamento por código e fidelidade. Painel separado (admin.html) com pedidos e status, cardápio/preços/combo/promoção editáveis, taxa/horários/aberto-fechado e central de notificações. Sem vitrine viva. Demonstração guarda dados no navegador; produção pede banco/login no servidor para pedidos de todos os aparelhos caírem no painel.
+
+Novidades 15/12/2026: repetir último pedido em 1 toque, "peça também" no carrinho, cupom de retorno editável no painel (padrão VOLTEI10), taxa de entrega por bairro editável, status por código com previsão/última atualização, avaliação pós-entrega com estrelas e aviso de horário de pico editável. Sem vitrine viva e sem mensalidade de plataforma.
