@@ -61,12 +61,14 @@ const PADRAO=[
 {id:'doce',nome:'Doce & Bruto',cat:'Burgers',desc:'Blend bovino, queijo coalho grelhado, doce de leite e cubinhos de bacon.',preco:'',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=900&q=80'},
 {id:'baconbliss',nome:'Bacon Bliss',cat:'Burgers',desc:'Blend de fraldinha, bacon empanado crocante e geleia de abacaxi com pimenta.',preco:'',img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=900&q=80'},
 {id:'bacononion',nome:'Burger Bacon Onion',cat:'Burgers',desc:'Pão brioche amanteigado, blend de fraldinha, cream cheese, cebola empanada e picles.',preco:'',img:'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=900&q=80'},
+{id:'cheddar',nome:'Burguer Cheddar',cat:'Burgers',desc:'Blend bovino de 120g, creme cheddar, bacon, alface, tomate, barbecue e maionese caseira no pão brioche amanteigado com gergelim misto.',preco:'',img:''},
+{id:'abacaxi',nome:'Burguer Abacaxi',cat:'Burgers',desc:'Blend bovino de 120g, abacaxi grelhado na chapa, geleia de bacon, Catupiry original, barbecue e maionese caseira no pão brioche caramelizado.',preco:'',img:''},
 {id:'gouda',nome:'Almofadinhas de Queijo Gouda',cat:'Acompanhamentos',desc:'Crocantes por fora, com recheio cremoso de gouda que derrete na boca.',preco:'',img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=900&q=80'},
 {id:'croissant',nome:'Croissant com Nutella e Morango',cat:'Sobremesas',desc:'Crocante por fora, com Nutella e morango pra fechar a noite.',preco:'',img:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=900&q=80'}];
 function ler(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function gravar(k,v){localStorage.setItem(k,JSON.stringify(v))}
 
-let menu=ler('luciano_menu',PADRAO);
+let menu=ler('luciano_menu',PADRAO);PADRAO.forEach(d=>{if(!menu.some(i=>i.id===d.id))menu.push(d)});
 function metricas(){const p=ler('luciano_pedidos',[]),f=ler('luciano_fidelidade',{});
 document.getElementById('metricas').innerHTML=[['Pedidos novos',p.filter(x=>x.status==='Novo').length],['Em preparo / a caminho',p.filter(x=>['Preparando','Saiu pra entrega'].includes(x.status)).length],['Entregues',p.filter(x=>['Entregue','Concluído'].includes(x.status)).length],['Itens no cardápio',menu.length],['Clientes na fidelidade',Object.keys(f).length]].map(x=>`<div class="card"><div class="cardBody" style="text-align:center"><h3 style="font-size:38px;color:var(--amarelo)">${x[1]}</h3><p class="muted">${x[0]}</p></div></div>`).join('')}
 function listaMenu(){document.getElementById('listaMenu').innerHTML=menu.map((i,idx)=>`<div class="cartItem" style="display:block">
