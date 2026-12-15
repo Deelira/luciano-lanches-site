@@ -1,0 +1,1 @@
+window.NOVIDADES=[{id:'luciano-1',data:'15/12/2026',titulo:'Seu painel de pedidos chegou',texto:'Atualize cardápio, preços, combo do dia e promoção, acompanhe pedidos e fidelidade num lugar só.',comoUsar:'Use as abas Cardápio, Pedidos e Fidelidade aqui no painel.'}];
