@@ -1,3 +1,3 @@
-# Luciano Lanches & Hamburgueria — página de exemplo
+# Luciano Lanches & Hamburgueria — sistema próprio de pedidos (exemplo)
 
-Pedido montado direto pro WhatsApp, cardápio editável pelo painel, status aberto/fechado e fidelidade. Demonstração guarda dados no navegador; produção pede banco/login no servidor.
+Canal próprio para o cliente pedir direto da casa, sem mensalidade de plataforma de delivery: cardápio com categorias e busca, carrinho com quantidades e observações, entrega ou retirada, taxa de entrega configurável, Pix/dinheiro/cartão na entrega, pedido enviado ao WhatsApp da loja, acompanhamento por código e fidelidade. Painel separado (admin.html) com pedidos e status, cardápio/preços/combo/promoção editáveis, taxa/horários/aberto-fechado e central de notificações. Sem vitrine viva. Demonstração guarda dados no navegador; produção pede banco/login no servidor para pedidos de todos os aparelhos caírem no painel.

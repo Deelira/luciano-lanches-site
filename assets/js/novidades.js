@@ -1,1 +1,3 @@
-window.NOVIDADES=[{id:'luciano-1',data:'15/12/2026',titulo:'Seu painel de pedidos chegou',texto:'Atualize cardápio, preços, combo do dia e promoção, acompanhe pedidos e fidelidade num lugar só.',comoUsar:'Use as abas Cardápio, Pedidos e Fidelidade aqui no painel.'}];
+window.NOVIDADES=[
+{id:'luciano-2',data:'15/12/2026',titulo:'Seu sistema próprio de pedidos',texto:'Agora o cliente pede direto da sua página, sem mensalidade de plataforma: cardápio com busca, carrinho com observações, entrega ou retirada, taxa que você define, Pix/dinheiro/cartão na entrega e acompanhamento do pedido.',comoUsar:'Acompanhe em Pedidos (novo, preparando, saiu, entregue) e ajuste taxa e horários em Entrega e horários.'},
+{id:'luciano-1',data:'15/12/2026',titulo:'Seu painel de pedidos chegou',texto:'Atualize cardápio, preços, combo do dia e promoção, acompanhe pedidos e fidelidade num lugar só.',comoUsar:'Use as abas Cardápio, Pedidos e Fidelidade aqui no painel.'}];
